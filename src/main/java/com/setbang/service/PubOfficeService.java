@@ -36,13 +36,19 @@ public interface PubOfficeService {
 	 */
 	public List<PubOfficeVO> selectPubOfficeCombo(PubOfficeVO vo);
 	
-	/** 
-	 *  공용 오피스 방 선택시 ajax이용해서 라디오 상자와 상호작용
-	 *  이부분은 공용 오피스 코드와 pubTime, bookStart 가 일치하는 경우엔 라디오 상자 사용 불가능하게 하는 기능
-	 *  @param vo
-	 *  @return
+	/**
+	 *  특정 방+날짜의 예약된 시간 슬롯 전체 조회
+	 *  @param vo (pubCode, bookDate)
+	 *  @return 예약된 시간 슬롯 목록
 	 **/
-	public PubOfficeVO selectCompareTimes(PubOfficeVO vo);
+	public List<PubOfficeVO> selectCompareTimes(PubOfficeVO vo);
+
+	/**
+	 * INSERT 전 중복 예약 확인
+	 * @param vo (pubCode, bookDate, bookStart)
+	 * @return 예약 건수 (0이면 예약 가능)
+	 */
+	public int checkDuplicate(PubOfficeVO vo);
 	
 	/**
 	 * booking 테이블 insert

@@ -21,10 +21,17 @@ public interface PubOfficeDAO {
 	
 	
 	/**
-	 * 공용오피스 라디오 상자 선택된 값 비교
-	 * @param PubOfficeVO
+	 * 특정 방+날짜의 예약된 시간 슬롯 전체 조회
+	 * @param PubOfficeVO (pubCode, bookDate)
 	 */
-	public PubOfficeVO selectComparetimes(PubOfficeVO vo);
+	public List<PubOfficeVO> selectComparetimes(PubOfficeVO vo);
+
+	/**
+	 * INSERT 전 중복 예약 확인
+	 * @param PubOfficeVO (pubCode, bookDate, bookStart)
+	 * @return 예약 건수 (0이면 예약 가능)
+	 */
+	public int checkDuplicate(PubOfficeVO vo);
 	
 	
 	/**

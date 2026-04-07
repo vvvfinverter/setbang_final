@@ -14,15 +14,21 @@
 			PUB_OFFICE 
 	</select>
 	
-	<!-- PubOfficeDAO.compareTimes  -->
+	<!-- PubOfficeDAO.compareTimes: 특정 방+날짜의 예약된 시간 슬롯 전체 조회 -->
 	<select id="compareTimes" resultType="pubOffice" parameterType="pubOffice">
-		SELECT po.PUB_TIME, b.BOOK_START,TO_CHAR(b.BOOK_DATE, 'YYYY-MM-DD') AS BOOK_DATE
- 			FROM PUB_OFFICE po,BOOKING b
-		WHERE po.PUB_CODE = b.PUB_CODE 
- 			AND b.BOOK_START = po.PUB_TIME
- 			AND TO_CHAR(b.BOOK_DATE, 'YYYY-MM-DD') = #{bookDate}
- 			AND b.PUB_CODE = #{pubCode}
- 			
+		SELECT BOOK_START
+		FROM BOOKING
+		WHERE PUB_CODE = #{pubCode}
+		AND TO_CHAR(BOOK_DATE, 'YYYY-MM-DD') = #{bookDate}
+	</select>
+
+	<!-- PubOfficeDAO.checkDuplicate: INSERT 전 중복 예약 확인 -->
+	<select id="checkDuplicate" resultType="int" parameterType="pubOffice">
+		SELECT COUNT(*)
+		FROM BOOKING
+		WHERE PUB_CODE = #{pubCode}
+		AND TO_CHAR(BOOK_DATE, 'YYYY-MM-DD') = #{bookDate}
+		AND BOOK_START = #{bookStart}
 	</select>
 	
 	<!--   PubOfficeDAO.insertOffice  -->

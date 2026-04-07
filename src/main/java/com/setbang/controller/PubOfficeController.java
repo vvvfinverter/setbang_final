@@ -1,8 +1,7 @@
 package com.setbang.controller;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.stream.Collectors;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
@@ -10,7 +9,6 @@ import javax.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -52,36 +50,21 @@ public class PubOfficeController {
 		return new ModelAndView("pubOffice/pubOffice");
 	}
 	
-	/** 
-	 *  공용 오피스 방 선택시 ajax이용해서 라디오 상자와 상호작용
-	 *  이부분은 공용 오피스 코드와 pubTime, bookStart 가 일치하는 경우엔 라디오 상자 사용 불가능하게 하는 기능
-	 *  **/
+	/**
+	 *  특정 방+날짜의 예약된 시간 슬롯 목록을 반환 (Ajax)
+	 *  JS에서 해당 슬롯들의 라디오 버튼을 비활성화하는 데 사용
+	 **/
 	@PostMapping("/compareTimes.do")
 	@ResponseBody
-	public ResponseEntity<Map<String, String>> compareTimes(@RequestParam String selectValue, @RequestParam String bookDate, PubOfficeVO vo, Model model){
-		logger.info("pubOffice.compareTimes");
-		Map<String, String> response = new HashMap<>();
-		int pubCode = Integer.parseInt(selectValue);
-		vo.setPubCode(pubCode);
+	public List<String> compareTimes(@RequestParam String selectValue, @RequestParam String bookDate, PubOfficeVO vo) {
+		logger.info("pubOffice.compareTimes - pubCode: {}, bookDate: {}", selectValue, bookDate);
+		vo.setPubCode(Integer.parseInt(selectValue));
+		vo.setBookDate(bookDate);
 
-		PubOfficeVO compare = pubOfficeService.selectCompareTimes(vo);
-		if(compare == null) {
-			// return ResponseEntity.ok("no-data"); // 데이터가 없는 경우 
-			response.put("result", "no-data");
-		}else {
-	        String dbBookDate = compare.getBookDate(); // 데이터베이스에서 가져온 예약일자 값
-	        String dbBookStart = compare.getBookStart(); // 데이터베이스에서 가져온 시작 시간 값
-			if(dbBookDate.equals(bookDate)) {  // 예약일자와 클라이언트에서 보낸 예약일자 비교
-				response.put("result", "match");// 일치하는 경우 return ResponseEntity.ok("match"); 
-			}else {
-				response.put("result", "not-match"); //return ResponseEntity.ok("not-match"); 불일치하는 경우
-			}
-			response.put("time", dbBookStart); //	model.addAttribute("time", time);
-		}
-		
-		return ResponseEntity.ok(response);
-
-		
+		List<PubOfficeVO> bookedList = pubOfficeService.selectCompareTimes(vo);
+		return bookedList.stream()
+				.map(PubOfficeVO::getBookStart)
+				.collect(Collectors.toList());
 	}
 	
 	
@@ -114,9 +97,16 @@ public class PubOfficeController {
 	/**  MemCode를 직접 가져올 경우 그러나 성민이가 구현해둔 것을 공통으로 사용하고 있어서 이 코드는 사용 안하고 주석 처리 **/
 	
 	vo.setPubTime(vo.getBookStart());
-	
+
+	// 서버 측 중복 예약 확인
+	int duplicateCount = pubOfficeService.checkDuplicate(vo);
+	if (duplicateCount > 0) {
+		logger.warn("중복 예약 시도 - pubCode: {}, bookDate: {}, bookStart: {}",
+				vo.getPubCode(), vo.getBookDate(), vo.getBookStart());
+		return new ModelAndView("redirect:/pubOfficeBooking.do?error=duplicate");
+	}
+
 	pubOfficeService.updatePubOfficeY(vo);
-	
 	pubOfficeService.insertPubOffice(vo);
 	return new ModelAndView("redirect:/pubbookinglist.do");
 	

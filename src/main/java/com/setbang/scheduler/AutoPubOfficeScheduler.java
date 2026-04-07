@@ -13,13 +13,11 @@ public class AutoPubOfficeScheduler {
 	@Autowired
 	private PubOfficeService pubOfficeService;
 
-	// 공유공간 예약여부 일마다 변경 - 자정이 되면 예약이 되어있는 공유공간을 Y->N으로 바꾸는 로직
-	//@Scheduled(cron = "0 0 0 * * ?")  
-	public void updatePubOfficeN() { 
-		PubOfficeVO pubOfficeVO = new PubOfficeVO();
-		pubOfficeService.updatePubOfficeN(pubOfficeVO.getPubCode());
-		//pubOfficeService.deleteOfficeBooking();
-		
+	// 공유공간 예약여부 일마다 변경 - 자정이 되면 모든 공유공간의 PUB_YN을 N으로 초기화
+	@Scheduled(cron = "0 0 0 * * ?")
+	public void updatePubOfficeN() {
+		pubOfficeService.updatePubOfficeN(0); // 0: WHERE 절 없이 전체 초기화
+		//pubOfficeService.deleteOfficeBooking(); // 예약 이력 삭제가 필요하면 활성화
 	}
 	
 }

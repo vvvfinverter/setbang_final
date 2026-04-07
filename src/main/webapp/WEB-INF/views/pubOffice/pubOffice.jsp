@@ -126,6 +126,9 @@
         </div>
 
 <div id="booking">
+<c:if test="${param.error eq 'duplicate'}">
+    <p style="color:red; font-weight:bold;">이미 예약된 시간입니다. 다른 시간을 선택하세요.</p>
+</c:if>
 <form name="frm">
 	<label for="bookDate">예약일자</label><br/>
 	<input type="text" class="datePicker" name="bookDate" id="bookDate" size="12" readonly/><br/>
@@ -200,7 +203,14 @@ $(function(){
         buttonImage: "./resources/image/calendar.png",
 	    buttonImageOnly: false,
 		buttonText: "Select date",
-		minDate: +1
+		minDate: +1,
+		onSelect: function(dateText) {
+			// 날짜 변경 시 선택된 호실이 있으면 예약된 슬롯 재조회
+			var pubCode = $("#comboUnits").val();
+			if (pubCode !== "") {
+				updateBookedSlots(pubCode, dateText);
+			}
+		}
 	});
 });
 //]]>
